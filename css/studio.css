@@ -29,3 +29,4 @@
 @media (max-width:575px){.st__chip{font-size:10.5px;padding:6px 10px}.st__chip--b{left:26%;top:50%}.st__tag{font-size:11px}}
 .st__beam{opacity:.75}
 @media (max-width:575px){.st__chip--a{top:auto;bottom:6%;right:auto;left:2%}.st__chip--b{left:auto;right:2%;top:13%}.st__chip--c{bottom:6%;right:2%}}
+@media (max-width:991px){.st{margin-bottom:34px}}

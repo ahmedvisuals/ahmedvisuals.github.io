@@ -505,3 +505,11 @@ body:has(.slicknav_btn.slicknav_open) .wa-fab{display:none}
 .mfp-video-box .mfp-close,.mfp-figure .mfp-close,.mfp-image-holder .mfp-close{position:fixed !important}
 /* nothing floats over an open popup */
 body:has(.mfp-wrap) .wa-fab{opacity:0;pointer-events:none}
+/* breathing room between boxes and the text that follows them */
+.about__text .row + p,.about__text .row + .about__text__desc,.about__text > p{margin-top:22px}
+@media (max-width:991px){
+  .st{margin-bottom:34px}
+  .ring-stage--flat + .ring-hint{margin-top:16px}
+  .flow{height:auto !important;margin-bottom:36px !important}
+  .contact__widget__item{margin-bottom:14px}
+}
