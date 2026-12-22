@@ -491,3 +491,17 @@ body:has(.slicknav_btn.slicknav_open) .wa-fab{display:none}
 .ring-stage--flat .ring__item.is-mid{transform:scale(1) !important;opacity:1}
 .ring-stage--flat .ring__item img{transition:none;transform:none !important}
 .ring-stage--flat .ring__shine,.ring-stage--flat .ring__shade{display:none}
+/* phones: compact service / info cards (icon on the left, text beside it) */
+@media (max-width:767px){
+  .services__item{display:grid;grid-template-columns:48px 1fr;column-gap:14px;align-items:start;padding:16px 16px 15px !important;margin-bottom:12px !important;border-radius:18px}
+  .services__item__icon{width:48px !important;height:48px !important;line-height:48px !important;grid-row:1 / span 2;margin:0 !important}
+  .services__item__icon img{max-width:24px;max-height:24px;vertical-align:middle}
+  .services__item h4{font-size:16px !important;line-height:1.3 !important;margin:2px 0 5px !important}
+  .services__item p{font-size:13.5px !important;line-height:1.55 !important;margin:0 !important}
+  .contact__widget__item{padding:14px 16px;margin-bottom:10px;border-radius:16px}
+}
+/* video / image popup: close button sits fully on screen, centred in its circle */
+.mfp-close{width:44px !important;height:44px !important;line-height:44px !important;padding:0 !important;text-align:center !important;font-size:30px !important;opacity:1 !important;right:8px !important;top:8px !important}
+.mfp-video-box .mfp-close,.mfp-figure .mfp-close,.mfp-image-holder .mfp-close{position:fixed !important}
+/* nothing floats over an open popup */
+body:has(.mfp-wrap) .wa-fab{opacity:0;pointer-events:none}
