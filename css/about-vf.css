@@ -1,0 +1,23 @@
+/* About page: camera viewfinder framing Istanbul */
+.vf{position:relative;width:100%;max-width:560px;aspect-ratio:640/600;margin:0 auto 40px;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#1b0646,#0e0228);box-shadow:0 40px 90px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08);font-family:'Play',sans-serif;color:#fff}
+.vf__sun{position:absolute;left:16%;top:16%;width:22%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ffb46b,rgba(255,120,80,0) 70%);animation:vfSun 9s ease-in-out infinite alternate}
+@keyframes vfSun{to{transform:translateY(12%) scale(1.08);opacity:.8}}
+.vf__sky{position:absolute;left:0;bottom:0;width:100%;height:58%}
+.vf__win rect{animation:vfWin 4s ease-in-out infinite}
+.vf__win rect:nth-child(2n){animation-delay:-1.3s}.vf__win rect:nth-child(3n){animation-delay:-2.6s}
+@keyframes vfWin{0%,100%{opacity:.25}50%{opacity:.9}}
+.vf__sea{animation:vfSea 6s ease-in-out infinite alternate}
+@keyframes vfSea{to{transform:translateX(-12px)}}
+.vf__grid{position:absolute;inset:0;background:linear-gradient(90deg,transparent 33.2%,rgba(255,255,255,.12) 33.3%,transparent 33.4%,transparent 66.6%,rgba(255,255,255,.12) 66.7%,transparent 66.8%),linear-gradient(transparent 33.2%,rgba(255,255,255,.12) 33.3%,transparent 33.4%,transparent 66.6%,rgba(255,255,255,.12) 66.7%,transparent 66.8%)}
+.vf__cn{position:absolute;width:6%;aspect-ratio:1;border:2px solid rgba(255,255,255,.9)}
+.vf__cn--tl{left:3.5%;top:3.5%;border-right:0;border-bottom:0}.vf__cn--tr{right:3.5%;top:3.5%;border-left:0;border-bottom:0}
+.vf__cn--bl{left:3.5%;bottom:3.5%;border-right:0;border-top:0}.vf__cn--br{right:3.5%;bottom:3.5%;border-left:0;border-top:0}
+.vf__hud{position:absolute;font:700 clamp(9px,1.2vw,13px)/1 'Play',sans-serif;letter-spacing:1.5px;white-space:nowrap}
+.vf__rec{left:12%;top:6.5%}.vf__fmt{right:12%;top:6.5%}.vf__exp{left:12%;bottom:6.5%}.vf__bat{right:12%;bottom:6.5%;color:#00bfe7}
+.vf__rec b{font-weight:700}
+.vf__rec:before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.6em;border-radius:50%;background:#ff3b5c;box-shadow:0 0 10px #ff3b5c;vertical-align:-1px;animation:vfRec 1s steps(2) infinite}
+@keyframes vfRec{50%{opacity:.15}}
+.vf__focus{position:absolute;left:56%;top:43%;width:19%;height:15%;border:2px solid #00bfe7;box-shadow:0 0 18px rgba(0,191,231,.5);animation:vfFocus 8s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes vfFocus{0%,22%{left:56%;top:43%;transform:scale(1)}26%{transform:scale(.85)}30%,52%{left:24%;top:38%;transform:scale(1)}56%{transform:scale(.85)}60%,82%{left:62%;top:58%;transform:scale(1)}86%{transform:scale(.85)}90%,100%{left:56%;top:43%;transform:scale(1)}}
+.vf__pin{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);background:#00bfe7;color:#0b0118;font:700 clamp(9px,1.1vw,12px)/1 'Josefin Sans',sans-serif;letter-spacing:2px;text-transform:uppercase;padding:.6em 1em;border-radius:20px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.vf *{animation:none!important}}
