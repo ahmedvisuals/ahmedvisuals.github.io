@@ -102,7 +102,8 @@
         var el = now - t0;
         bar.style.width = Math.min(100, el / STAY * 100) + '%';
         if (now - last > 1100) { last = now; heart(); }
-        if (el > STAY) {
+        if (el > STAY && n === 1) { t0 = now; }   // one reel only: it just keeps playing
+        else if (el > STAY) {
           i++; t0 = now;
           if (live) { live.classList.remove('on'); live.pause(); }
           show(i);
@@ -132,7 +133,12 @@
       }
       return -1;
     }
+    var edv = root.querySelector('.hl-edv'), edTry = 0;
     function tick(now) {
+      if (edv) {   // the screen plays the car video while this slide is showing
+        if (isShown(root)) { if (edv.paused && now - edTry > 1500) { edTry = now; if (edv.preload === 'none') edv.preload = 'auto'; var pp = edv.play(); if (pp && pp.catch) pp.catch(function () {}); } }
+        else if (!edv.paused) edv.pause();
+      }
       if (!isShown(root) || reduce) { if (!pausedAt) pausedAt = now; requestAnimationFrame(tick); return; }
       if (pausedAt) { start += now - pausedAt; pausedAt = 0; }
       var p = ((now - start) % DUR) / DUR, x = p * width;
@@ -176,7 +182,7 @@
         if (im.decode) im.decode().catch(function () {});
       });
       var v = document.querySelector('.hl--phone .hl-live');
-      if (v && !v.getAttribute('src')) { v.src = 'media/hero/feed-reel-decor-v9.mp4'; v.preload = 'auto'; }
+      if (v && !v.getAttribute('src')) { v.src = 'media/hero/feed-anim-dis-fircalama.mp4'; v.preload = 'auto'; }
     };
     if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 1200);
   }

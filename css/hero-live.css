@@ -206,3 +206,6 @@
 .hl-live{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;z-index:2;opacity:0;transition:opacity .35s ease;background:transparent;pointer-events:none}
 .hl-live.on{opacity:1}
 
+/* editor slide: the screen shows the car video only */
+.hl-edv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;background:#000}
+.hl--edit .hl-pip{display:none !important}
