@@ -3,12 +3,14 @@
 (function () {
   var blocks = document.querySelectorAll('.pf-block'); if (!blocks.length) return;
   var tr = (document.documentElement.lang || '').indexOf('tr') === 0;
+  var rowMQ = window.matchMedia('(max-width: 767px)');   // phones: each block is one row you swipe
   function cols(grid) { return getComputedStyle(grid).gridTemplateColumns.split(' ').length || 2; }
   function setup(block) {
     var grid = block.querySelector('.pf-grid'), chips = block.querySelectorAll('.pf-chips li'), btn = block.querySelector('.pf-btn');
     var cards = [].slice.call(grid.children), open = false; var f = 'all';
     function apply(anim) {
-      var cc = cols(grid), lim = open ? 1e9 : cc * (cc <= 2 ? 3 : 2), shown = 0, total = 0;
+      var row = rowMQ.matches && !open, cc = cols(grid), lim = (open || row) ? 1e9 : cc * 2, shown = 0, total = 0;
+      block.classList.toggle('pf-row', row);
       cards.forEach(function (c) {
         var ok = f === 'all' || c.dataset.f === f;
         if (ok) total++;
@@ -16,7 +18,8 @@
         c.hidden = !vis;
         if (vis && anim) { c.classList.remove('pf-in'); void c.offsetWidth; c.classList.add('pf-in'); }
       });
-      btn.parentNode.hidden = open || total <= lim;
+      btn.parentNode.hidden = open || (row ? total <= 2 : total <= lim);
+      if (row && anim) grid.scrollLeft = 0;
       if (window.ScrollTrigger) setTimeout(function () { ScrollTrigger.refresh(); }, 60);
     }
     chips.forEach(function (li) {
@@ -27,8 +30,8 @@
       });
     });
     btn.addEventListener('click', function () { open = true; apply(true); });
-    var rt, lastC = cols(grid);
-    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { var c = cols(grid); if (c !== lastC) { lastC = c; apply(false); } }, 150); });
+    var rt, lastC = cols(grid), lastR = rowMQ.matches;
+    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { var c = cols(grid); if (c !== lastC || rowMQ.matches !== lastR) { lastC = c; lastR = rowMQ.matches; apply(false); } }, 150); });
     apply(false);
     block._pick = function (val) { var li = block.querySelector('.pf-chips li[data-f="' + val + '"]'); if (li) li.click(); };
     // designs: open the visible ones as a swipeable gallery

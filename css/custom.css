@@ -597,3 +597,10 @@ body:has(.mfp-wrap) .wa-fab{opacity:0;pointer-events:none}
   .pf-play{width:28px;height:28px;top:7px;right:7px;font-size:10px}
 }
 @media (prefers-reduced-motion:reduce){.pf-in{animation:none}}
+/* phones: one swipe row per block (native scrolling, snaps card by card); "See all" turns it into the grid */
+@media (max-width:767px){
+  .pf-row .pf-grid{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:0 15px;margin:0 -15px;padding:4px 15px 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .pf-row .pf-grid::-webkit-scrollbar{display:none}
+  .pf-row .pf-card{flex:none;width:42vw;max-width:190px;scroll-snap-align:start}
+  .pf-row .pf-more{margin-top:16px}
+}
