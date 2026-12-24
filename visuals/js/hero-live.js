@@ -215,11 +215,11 @@
   var count = cf.querySelector('.cf__count b');
   var sec = cf.closest('section');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var pos = 0, mid = -1, playT = null, autoT = null, hover = false;
+  var pos = 0, mid = -1, playT = null, autoT = null, hover = false, settled = false;
   function wrap(d) { d = ((d % n) + n) % n; return d > n / 2 ? d - n : d; }
   function step() { return cards[0].offsetWidth * (window.innerWidth < 576 ? 0.6 : 0.66); }
   function render() {
-    var sp = step();
+    var sp = step(), small = window.innerWidth < 576;
     cards.forEach(function (c, i) {
       var d = wrap(i - pos), a = Math.abs(d), cl = Math.min(a, 1) * (d < 0 ? -1 : 1);
       var x = d * sp - cl * sp * 0.08 * Math.min(a, 2), z = -Math.min(a, 3) * 150, ry = -cl * 42, s = 1 - Math.min(a, 2) * 0.06;
@@ -228,6 +228,7 @@
       c.style.zIndex = 100 - Math.round(a * 10);
       c.style.setProperty('--sh', Math.min(a, 1) * 0.55);
       c.style.pointerEvents = a > 2.2 ? 'none' : '';
+      c.classList.toggle('is-far', a > (small ? 1.7 : 2.45));
     });
     var m = ((Math.round(pos) % n) + n) % n;
     if (m !== mid) setMid(m);
@@ -236,7 +237,7 @@
     if (mid >= 0) { var o = cards[mid]; o.classList.remove('is-mid'); var ov = o.querySelector('video'); ov.pause(); ov.classList.remove('on'); }
     mid = m; cards[m].classList.add('is-mid');
     count.textContent = ('0' + (+cards[m].dataset.k + 1)).slice(-2);
-    clearTimeout(playT); playT = setTimeout(playMid, 350);
+    clearTimeout(playT); playT = setTimeout(playMid, settled ? 450 : 900);
   }
   function playMid() {
     if (mid < 0 || (sec && sec.classList.contains('is-off')) || document.hidden) return;
@@ -302,6 +303,20 @@
   if (sec && 'MutationObserver' in window) new MutationObserver(function () {
     if (sec.classList.contains('is-off')) { var v = mid >= 0 && cards[mid].querySelector('video'); if (v) v.pause(); } else playMid();
   }).observe(sec, { attributes: true, attributeFilter: ['class'] });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        cf.classList.toggle('is-near', e.isIntersecting);
+        if (e.isIntersecting && !cf._warm) {
+          cf._warm = 1;
+          cards.forEach(function (c) { var im = c.querySelector('img'); if (im.decode) im.decode().catch(function () {}); });
+          var v = cards[mid].querySelector('video'); if (!v.getAttribute('src')) { v.preload = 'auto'; v.src = v.dataset.src; v.addEventListener('playing', function () { v.classList.add('on'); }); }
+        }
+      });
+    }, { rootMargin: '900px 0px' }).observe(cf);
+    // start the playing preview only once scrolling has stopped, so it doesn't cost frames on the way in
+    var st; window.addEventListener('scroll', function () { clearTimeout(st); st = setTimeout(function () { settled = true; playMid(); }, 220); settled = false; }, { passive: true });
+  }
   render(); auto();
 })();
 
