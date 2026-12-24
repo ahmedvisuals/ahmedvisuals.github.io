@@ -207,44 +207,102 @@
   if (document.readyState === 'complete') init(); else window.addEventListener('load', init);
 })();
 
-/* Watch first: previews play while on screen; on hover the card lifts and tilts toward the pointer */
+/* Watch first: 3D carousel. The middle video faces you and plays; the others turn away on both sides.
+   Drag or swipe to turn it, the arrows step one, it moves on by itself every few seconds. */
 (function () {
-  var picks = [].slice.call(document.querySelectorAll('.pick')); if (!picks.length) return;
-  var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var cf = document.querySelector('.cf'); if (!cf) return;
+  var stage = cf.querySelector('.cf__stage'), cards = [].slice.call(cf.querySelectorAll('.cf__card')), n = cards.length;
+  var count = cf.querySelector('.cf__count b');
+  var sec = cf.closest('section');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        var v = e.target;
-        clearTimeout(v._t);
-        if (e.isIntersecting) {
-          // start the previews one after another, not all four in the same frame
-          v._t = setTimeout(function () { if (v.preload === 'none') v.preload = 'auto'; var p = v.play(); if (p && p.catch) p.catch(function () {}); }, 120 + (+v.dataset.k || 0) * 220);
-        } else v.pause();
-      });
-    }, { threshold: 0.35 });
-    picks.forEach(function (a, k) { var v = a.querySelector('video'); v.muted = true; v.dataset.k = k; io.observe(v); });
-  }
-  if (!fine || reduce) return;
-  var row = picks[0].closest('.row');
-  picks.forEach(function (a) {
-    var card = a.querySelector('.pick__in'), glare = a.querySelector('.pick__glare');
-    var rx = 0, ry = 0, tx = 0, ty = 0, lift = 0, tl = 0, raf = null;
-    function loop() {
-      rx += (tx - rx) * 0.12; ry += (ty - ry) * 0.12; lift += (tl - lift) * 0.12;
-      card.style.transform = 'translate3d(0,' + (-lift * 18).toFixed(2) + 'px,' + (lift * 40).toFixed(2) + 'px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
-      if (Math.abs(tx - rx) > .01 || Math.abs(ty - ry) > .01 || Math.abs(tl - lift) > .002) raf = requestAnimationFrame(loop);
-      else { raf = null; if (!tl) card.style.transform = ''; }
-    }
-    a.addEventListener('pointerenter', function () { tl = 1; a.classList.add('is-on'); row.classList.add('has-on'); if (!raf) raf = requestAnimationFrame(loop); });
-    a.addEventListener('pointermove', function (e) {
-      var r = a.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-      ty = (px - .5) * 18; tx = -(py - .5) * 14;
-      glare.style.background = 'radial-gradient(circle at ' + (px * 100).toFixed(0) + '% ' + (py * 100).toFixed(0) + '%, rgba(255,255,255,.3), rgba(255,255,255,0) 55%)';
-      if (!raf) raf = requestAnimationFrame(loop);
+  var pos = 0, mid = -1, playT = null, autoT = null, hover = false;
+  function wrap(d) { d = ((d % n) + n) % n; return d > n / 2 ? d - n : d; }
+  function step() { return cards[0].offsetWidth * (window.innerWidth < 576 ? 0.6 : 0.66); }
+  function render() {
+    var sp = step();
+    cards.forEach(function (c, i) {
+      var d = wrap(i - pos), a = Math.abs(d), cl = Math.min(a, 1) * (d < 0 ? -1 : 1);
+      var x = d * sp - cl * sp * 0.08 * Math.min(a, 2), z = -Math.min(a, 3) * 150, ry = -cl * 42, s = 1 - Math.min(a, 2) * 0.06;
+      c.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,' + z.toFixed(1) + 'px) rotateY(' + ry.toFixed(2) + 'deg) scale(' + s.toFixed(3) + ')';
+      c.style.opacity = a > 2.4 ? 0 : (a > 1.6 ? (2.4 - a) / 0.8 * 0.9 : 1);
+      c.style.zIndex = 100 - Math.round(a * 10);
+      c.style.setProperty('--sh', Math.min(a, 1) * 0.55);
+      c.style.pointerEvents = a > 2.2 ? 'none' : '';
     });
-    a.addEventListener('pointerleave', function () { tl = 0; tx = ty = 0; a.classList.remove('is-on'); row.classList.remove('has-on'); if (!raf) raf = requestAnimationFrame(loop); });
+    var m = ((Math.round(pos) % n) + n) % n;
+    if (m !== mid) setMid(m);
+  }
+  function setMid(m) {
+    if (mid >= 0) { var o = cards[mid]; o.classList.remove('is-mid'); var ov = o.querySelector('video'); ov.pause(); ov.classList.remove('on'); }
+    mid = m; cards[m].classList.add('is-mid');
+    count.textContent = ('0' + (+cards[m].dataset.k + 1)).slice(-2);
+    clearTimeout(playT); playT = setTimeout(playMid, 350);
+  }
+  function playMid() {
+    if (mid < 0 || (sec && sec.classList.contains('is-off')) || document.hidden) return;
+    var v = cards[mid].querySelector('video');
+    if (!v.getAttribute('src')) { v.src = v.dataset.src; v.addEventListener('playing', function () { v.classList.add('on'); }); }
+    v.muted = true; var p = v.play(); if (p && p.catch) p.catch(function () {});
+    if (!v.paused) v.classList.add('on');
+  }
+  function go(k) { pos = Math.round(k); render(); auto(); }
+  function auto() {
+    clearTimeout(autoT); if (reduce) return;
+    autoT = setTimeout(function () {
+      var off = (sec && sec.classList.contains('is-off')) || document.hidden || hover || document.querySelector('.mfp-wrap');
+      if (off) auto(); else go(pos + 1);
+    }, 6500);
+  }
+  cf.querySelector('.cf__prev').addEventListener('click', function () { go(pos - 1); });
+  cf.querySelector('.cf__next').addEventListener('click', function () { go(pos + 1); });
+  cf.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') { e.preventDefault(); go(pos - 1); } else if (e.key === 'ArrowRight') { e.preventDefault(); go(pos + 1); } });
+  if (window.matchMedia('(hover: hover)').matches) {
+    stage.addEventListener('mouseenter', function () { hover = true; });
+    stage.addEventListener('mouseleave', function () { hover = false; auto(); });
+  }
+
+  /* drag / swipe: the carousel follows the finger, then settles on the nearest video */
+  var down = false, x0 = 0, y0 = 0, p0 = 0, moved = 0, lock = 0, lastX = 0, lastT = 0, vx = 0, raf = null, pid = null;
+  stage.addEventListener('pointerdown', function (e) {
+    if (e.button) return;
+    down = true; x0 = lastX = e.clientX; y0 = e.clientY; p0 = pos; moved = 0; lock = 0; vx = 0; lastT = performance.now(); pid = e.pointerId;
   });
+  window.addEventListener('pointermove', function (e) {
+    if (!down || e.pointerId !== pid) return;
+    var dx = e.clientX - x0, dy = e.clientY - y0;
+    if (!lock) { if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return; lock = Math.abs(dx) > Math.abs(dy) ? 1 : 2; if (lock === 1) stage.classList.add('is-drag'); }
+    if (lock !== 1) return;
+    moved = Math.max(moved, Math.abs(dx));
+    var t = performance.now(); vx = (e.clientX - lastX) / Math.max(t - lastT, 1); lastX = e.clientX; lastT = t;
+    pos = p0 - dx / step();
+    if (!raf) raf = requestAnimationFrame(function () { raf = null; render(); });
+  });
+  function up(e) {
+    if (!down || (e && e.pointerId !== pid)) return;
+    down = false; stage.classList.remove('is-drag');
+    if (lock === 1) {
+      var target = pos - vx * 220 / step();   // a quick flick goes a little further
+      target = Math.max(p0 - 2, Math.min(p0 + 2, target));
+      go(target);
+    }
+  }
+  window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+
+  /* a side card brings itself to the middle; only the middle one opens the video */
+  stage.addEventListener('click', function (e) {
+    var c = e.target.closest('.cf__card'); if (!c) return;
+    if (moved > 8) { e.preventDefault(); e.stopPropagation(); moved = 0; return; }
+    var i = cards.indexOf(c);
+    if (i !== mid) { e.preventDefault(); e.stopPropagation(); go(pos + wrap(i - pos)); }
+  }, true);
+  cards.forEach(function (c) { c.addEventListener('dragstart', function (e) { e.preventDefault(); }); });
+
+  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(render, 120); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) playMid(); });
+  if (sec && 'MutationObserver' in window) new MutationObserver(function () {
+    if (sec.classList.contains('is-off')) { var v = mid >= 0 && cards[mid].querySelector('video'); if (v) v.pause(); } else playMid();
+  }).observe(sec, { attributes: true, attributeFilter: ['class'] });
+  render(); auto();
 })();
 
 /* About tool cards: shrink to fit narrow screens; strip design tiles open as a gallery */

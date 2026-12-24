@@ -74,58 +74,48 @@
     /*------------------
 		Hero Slider
 	--------------------*/
-    $('.hero__slider').owlCarousel({
-        loop: false,
-        rewind: true,          // no cloned slides: lighter, and the 01/02/03 buttons always open the right slide
-        autoplayHoverPause: false,
-        dots: true,
-        mouseDrag: false,
-        animateOut: 'fadeOut',
-        animateIn: 'fadeIn',
-        items: 1,
-        margin: 0,
-        smartSpeed: 1200,
-        autoHeight: false,
-        autoplay: true,
-    });
-
-    // when someone taps 01/02/03 (or swipes), restart the autoplay clock so the slide they chose
-    // stays on screen for the full time instead of jumping away a second later
-    $('.hero__slider').on('click touchend', '.owl-dot', function () {
-        $('.hero__slider').trigger('stop.owl.autoplay').trigger('play.owl.autoplay', [6000]);
-    }).on('dragged.owl.carousel', function () {
-        $('.hero__slider').trigger('stop.owl.autoplay').trigger('play.owl.autoplay', [6000]);
-    });
-
-    // Owl ends its fade when an 'animationend' reaches the slide. The live art inside the slides runs its
-    // own small animations (hearts, cuts...), and their end events used to bubble up and confuse Owl,
-    // leaving a slide stuck invisible. Keep those events inside the art.
-    document.querySelectorAll('.hero__slider .hl').forEach(function (hl) {
-        ['animationend', 'webkitAnimationEnd', 'transitionend'].forEach(function (ev) {
-            hl.addEventListener(ev, function (e) { e.stopPropagation(); });
+    // Our own small crossfade slider for the hero. Owl's fade got confused by fast swipes and taps
+    // (a slide could stay invisible); this one just switches an 'active' class, so it can't get stuck.
+    (function () {
+        var root = document.querySelector('.hero__slider'); if (!root) return;
+        var slides = [].slice.call(root.children), n = slides.length; if (!n) return;
+        var outer = document.createElement('div'), stage = document.createElement('div'), dots = document.createElement('div');
+        outer.className = 'owl-stage-outer'; stage.className = 'owl-stage'; dots.className = 'owl-dots';
+        var items = slides.map(function (sl, k) {
+            var it = document.createElement('div'); it.className = 'owl-item'; it.appendChild(sl); stage.appendChild(it);
+            var d = document.createElement('button'); d.type = 'button'; d.className = 'owl-dot';
+            d.textContent = (k < 9 ? '0' : '') + (k + 1); d.setAttribute('aria-label', (document.documentElement.lang === 'tr' ? 'Slayt ' : 'Slide ') + (k + 1));
+            d.addEventListener('click', function () { go(k, true); }); dots.appendChild(d);
+            return it;
         });
-    });
-    // safety net: if a fade still gets stuck, tidy the slides up shortly after each change
-    $('.hero__slider').on('changed.owl.carousel', function () {
-        var root = this;
-        setTimeout(function () {
-            $(root).find('.owl-item').each(function () {
-                var it = $(this);
-                if (it.hasClass('active')) it.removeClass('owl-animated-out fadeOut').css('opacity', '');
-                else it.removeClass('animated owl-animated-in owl-animated-out fadeIn fadeOut').css('left', '');
-            });
-        }, 1600);
-    });
-
-    var dot = $('.hero__slider .owl-dot');
-    dot.each(function () {
-        var index = $(this).index() + 1;
-        if (index < 10) {
-            $(this).html('0').append(index);
-        } else {
-            $(this).html(index);
+        outer.appendChild(stage); root.appendChild(outer); root.appendChild(dots);
+        root.classList.add('owl-loaded', 'hs');
+        var cur = -1, timer = null, WAIT = 6000, leaveT = {};
+        function go(k, user) {
+            k = (k + n) % n; if (k === cur) { if (user) restart(); return; }
+            var old = items[cur];
+            if (old) {
+                old.classList.remove('active'); old.classList.add('animated');   // keep its art drawn while it fades out
+                clearTimeout(leaveT[cur]); var c0 = cur;
+                leaveT[c0] = setTimeout(function () { items[c0].classList.remove('animated'); }, 850);
+            }
+            clearTimeout(leaveT[k]); items[k].classList.remove('animated'); items[k].classList.add('active');
+            [].forEach.call(dots.children, function (d, j) { d.classList.toggle('active', j === k); });
+            cur = k; restart();
+            if (window.jQuery) jQuery(root).trigger('changed.owl.carousel');
         }
-    });
+        function restart() { clearTimeout(timer); timer = setTimeout(function () { if (!document.hidden) go(cur + 1); else restart(); }, WAIT); }
+        // swipe left / right on touch screens
+        var sx = 0, sy = 0, on = false;
+        stage.addEventListener('touchstart', function (e) { var t = e.touches[0]; sx = t.clientX; sy = t.clientY; on = true; }, { passive: true });
+        stage.addEventListener('touchend', function (e) {
+            if (!on) return; on = false;
+            var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+            if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) go(cur + (dx < 0 ? 1 : -1), true);
+        }, { passive: true });
+        stage.addEventListener('touchcancel', function () { on = false; }, { passive: true });
+        go(0);
+    })();
 
     /*------------------
         Testimonial Slider
