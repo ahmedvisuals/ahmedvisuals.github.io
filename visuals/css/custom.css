@@ -519,11 +519,16 @@ body:has(.mfp-wrap) .wa-fab{opacity:0;pointer-events:none}
 .dk{position:relative;display:flex;align-items:center;justify-content:center;gap:34px;transition:opacity .18s}
 .dk.is-swap{opacity:0}
 .dk__pile{position:relative;width:380px;aspect-ratio:4/5;user-select:none;-webkit-user-select:none}
-.dk__c{position:absolute;inset:0;border-radius:22px;overflow:hidden;background:#1a0640;
-  box-shadow:0 26px 60px rgba(4,0,18,.6),inset 0 0 0 1px rgba(255,255,255,.08);
-  transition:transform .55s cubic-bezier(.16,1,.3,1),opacity .4s;will-change:transform;-webkit-tap-highlight-color:transparent}
-.dk__c img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-.dk__c:not(.is-top) img{filter:brightness(.55)}
+.dk__c{position:absolute;inset:0;border-radius:22px;background:#1a0640;
+  box-shadow:0 22px 40px -8px rgba(4,0,18,.6);
+  transition:transform .55s cubic-bezier(.16,1,.3,1),opacity .4s;-webkit-tap-highlight-color:transparent}
+.dk__c img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;border-radius:inherit}
+.dk__dim{position:absolute;inset:0;border-radius:inherit;background:#0b0118;opacity:var(--dim,0);pointer-events:none;transition:opacity .55s}
+.dk__ring{position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px #00bfe7;opacity:0;transition:opacity .35s;pointer-events:none}
+.dk__c.is-top .dk__ring{opacity:1}
+.dk__pile:before{content:"";position:absolute;inset:6% 4%;border-radius:22px;box-shadow:0 40px 80px -10px rgba(0,191,231,.45);pointer-events:none}
+.dk__pile.is-drag .dk__c,.dk__pile.is-drag .dk__dim{transition:none}
+.ring-stage--deck{overflow-x:clip}
 .dk__c.is-top{cursor:grab}
 .dk__c.is-top:active{cursor:grabbing}
 .dk__cap{position:absolute;left:0;right:0;bottom:0;padding:46px 18px 16px;background:linear-gradient(transparent,rgba(5,0,18,.85));
@@ -543,8 +548,8 @@ body:has(.mfp-wrap) .wa-fab{opacity:0;pointer-events:none}
 .ring-stage--deck + .ring-hint{margin-top:118px}
 @media (max-width:767px){
   .dk{gap:0}
-  .dk__pile{width:min(72vw,290px)}
-  .dk__nav{position:absolute;top:50%;width:42px;height:42px;font-size:20px;margin-top:-21px;z-index:20}
+  .dk__pile{width:min(64vw,270px)}
+  .dk__nav{position:absolute;top:50%;width:42px;height:42px;font-size:20px;margin-top:-21px;z-index:200}
   .dk__nav--prev{left:6px}.dk__nav--next{right:6px}
   .dk__name{font-size:17px}
 }
