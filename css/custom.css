@@ -553,3 +553,47 @@ body:has(.mfp-wrap) .wa-fab{opacity:0;pointer-events:none}
   .dk__nav--prev{left:6px}.dk__nav--next{right:6px}
   .dk__name{font-size:17px}
 }
+
+/* ===== Portfolio page: Videos block + Designs block ===== */
+.pf-block{scroll-margin-top:90px}
+.pf-block + .pf-block{margin-top:90px}
+.pf-head .section-title{margin-bottom:22px}
+.pf-num{font-style:normal;font-size:.55em;color:rgba(255,255,255,.45);margin-left:8px;vertical-align:middle}
+.pf-chips{list-style:none;margin:0 0 26px;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.pf-chips li{display:flex;align-items:center;gap:7px;padding:9px 18px;border-radius:24px;cursor:pointer;color:#fff;font:600 14px 'Josefin Sans',sans-serif;letter-spacing:.5px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);transition:background .3s,box-shadow .3s,color .3s;-webkit-tap-highlight-color:transparent;user-select:none}
+.pf-chips li i{font-style:normal;font-size:11px;opacity:.55}
+.pf-chips li:hover{box-shadow:inset 0 0 0 1px rgba(0,191,231,.8)}
+.pf-chips li.active{background:linear-gradient(90deg,#00bfe7,#7d5cff);box-shadow:none;color:#14012f}
+.pf-chips li.active i{opacity:.75}
+.pf-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.pf-card{position:relative;display:block;border-radius:16px;overflow:hidden;background:#1a0640;box-shadow:0 18px 36px -10px rgba(4,0,18,.6);transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s;-webkit-tap-highlight-color:transparent}
+.pf-card[hidden]{display:none}
+.pf-grid--v .pf-card{aspect-ratio:9/16}
+.pf-grid--d .pf-card{aspect-ratio:4/5}
+.pf-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.pf-play{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(0,191,231,.92);color:#0b0118;font-size:12px;padding-left:2px;transition:transform .3s}
+.pf-cap{position:absolute;left:0;right:0;bottom:0;padding:34px 12px 11px;background:linear-gradient(transparent,rgba(5,0,18,.85));color:#fff;font:700 14px/1.25 'Play',sans-serif;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s}
+@media (hover:hover){
+  .pf-card:hover{transform:translateY(-6px);box-shadow:0 26px 44px -12px rgba(0,191,231,.45),0 0 0 2px #00bfe7}
+  .pf-card:hover .pf-play{transform:scale(1.12)}
+  .pf-card:hover .pf-cap{opacity:1;transform:none}
+}
+@media (hover:none){.pf-cap{display:none}}
+.pf-in{animation:pfIn .5s cubic-bezier(.16,1,.3,1) both}
+@keyframes pfIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.pf-more{text-align:center;margin-top:30px}
+.pf-more[hidden]{display:none}
+.pf-btn{border:0;cursor:pointer}
+@media (max-width:1199px){.pf-grid{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:991px){.pf-grid{grid-template-columns:repeat(3,1fr);gap:14px}}
+@media (max-width:767px){
+  .pf-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .pf-block + .pf-block{margin-top:64px}
+  .pf-chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -15px 20px;padding:0 15px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .pf-chips::-webkit-scrollbar{display:none}
+  .pf-chips li{flex:none;padding:8px 15px;font-size:13px}
+  .pf-card{border-radius:12px}
+  .pf-play{width:28px;height:28px;top:7px;right:7px;font-size:10px}
+}
+@media (prefers-reduced-motion:reduce){.pf-in{animation:none}}

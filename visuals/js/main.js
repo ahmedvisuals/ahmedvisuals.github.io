@@ -34,7 +34,7 @@
             $('.portfolio__filter li').removeClass('active');
             $(this).addClass('active');
         });
-        if ($('.portfolio__gallery').length > 0) {
+        if ($('.portfolio__gallery').length > 0 && window.mixitup) {
             var containerEl = document.querySelector('.portfolio__gallery');
             var mixer = mixitup(containerEl);
         }
@@ -49,7 +49,7 @@
     });
 
     //Masonary
-    $('.work__gallery').masonry({
+    if ($.fn.masonry) $('.work__gallery').masonry({
         itemSelector: '.work__item',
         columnWidth: '.grid-sizer',
         gutter: 10
