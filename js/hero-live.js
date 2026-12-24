@@ -171,6 +171,24 @@
     document.querySelectorAll('.hl--edit').forEach(editor);
     window.addEventListener('resize', place);
     warm();
+    isoLift();
+  }
+
+  /* slide 1: every few seconds one design on the tilted grid lifts up and glows */
+  function isoLift() {
+    var root = document.querySelector('.owl-item:not(.cloned) .hl--iso') || document.querySelector('.hl--iso'); if (!root || reduce) return;
+    var view = root.querySelector('.iso-view'), last = null;
+    setInterval(function () {
+      if (!isShown(root)) return;
+      var vr = view.getBoundingClientRect(), cx = vr.left + vr.width / 2, cy = vr.top + vr.height / 2, pick = [];
+      root.querySelectorAll('.iso-c').forEach(function (c) {
+        var r = c.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+        if (Math.abs(x - cx) < vr.width * 0.28 && Math.abs(y - cy) < vr.height * 0.26) pick.push(c);
+      });
+      if (last) last.classList.remove('up');
+      if (!pick.length) return;
+      last = pick[Math.floor(Math.random() * pick.length)]; last.classList.add('up');
+    }, 2600);
   }
 
   /* get slides 2 and 3 ready while slide 1 is showing, so the switch doesn't stall:
