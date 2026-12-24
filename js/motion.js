@@ -108,7 +108,7 @@
     });
 
     // designs ring floats up into place
-    gsap.from('.ring-stage', { y: 120, opacity: 0, scale: 0.9, duration: 1.8, ease: E, scrollTrigger: { trigger: '.ring-stage', start: 'top 85%' } });
+    gsap.from('.ring-stage', { y: 80, opacity: 0, duration: 1.2, ease: E, scrollTrigger: { trigger: '.ring-stage', start: 'top 85%' } });
 
     // portfolio cards (re-run after every filter)
     function revealCards() {
@@ -163,6 +163,138 @@
 
   /* ---------- 6. The 3D designs ring ---------- */
   var stage = document.querySelector('.ring-stage');
+  /* ===== Designs: card deck (phones and desktop) =====
+     Cards stacked like a deck. Drag/swipe the top card away (either side) to see the next one,
+     tap/click it to open it big, arrows or keyboard arrows to go back and forth. */
+  var deckMode = stage && window.matchMedia && matchMedia('(max-width: 991px), (hover: none)').matches;   // phones/tablets only; desktop keeps the 3D ring
+  if (deckMode) (function (stage) {
+    var src = Array.prototype.slice.call(stage.querySelectorAll('.ring__item'));
+    if (!src.length) return;
+    var names = {};
+    document.querySelectorAll('.designs__filter li').forEach(function (li) { names[li.dataset.group] = li.textContent.trim(); });
+    stage.classList.add('ring-stage--deck');
+    stage.querySelector('.ring').style.display = 'none';
+    var wrap = document.createElement('div'); wrap.className = 'dk';
+    wrap.innerHTML = '<button class="dk__nav dk__nav--prev" type="button" aria-label="Previous design"><i class="fa fa-angle-left"></i></button>' +
+      '<div class="dk__pile"></div>' +
+      '<button class="dk__nav dk__nav--next" type="button" aria-label="Next design"><i class="fa fa-angle-right"></i></button>' +
+      '<div class="dk__meta"><p class="dk__name"><small></small><b></b></p><div class="dk__row"><span class="dk__count"></span><span class="dk__bar"><i></i></span></div></div>';
+    stage.appendChild(wrap);
+    var pile = wrap.querySelector('.dk__pile'), count = wrap.querySelector('.dk__count'), bar = wrap.querySelector('.dk__bar i');
+    var nmS = wrap.querySelector('.dk__name small'), nmB = wrap.querySelector('.dk__name b');
+    var list = src, i = 0, SHOW = 4, busy = false;
+    function card(x, k) {
+      var c = document.createElement('div'); c.className = 'dk__c';
+      var img = x.querySelector('img');
+      c.innerHTML = '<img src="' + img.getAttribute('src') + '" alt="' + (x.getAttribute('title') || '').replace(/"/g, '&quot;') + '" draggable="false" decoding="async">' +
+        '';
+      c.dataset.k = k; return c;
+    }
+    function layout(animate) {
+      var cs = pile.children;
+      for (var d = 0; d < cs.length; d++) {
+        var c = cs[d], side = (d % 2 ? 1 : -1);
+        c.style.transition = animate ? '' : 'none';
+        c.style.zIndex = 10 - d;
+        c.style.transform = d === 0 ? 'translate3d(0,0,0) rotate(0deg) scale(1)' :
+          'translate3d(' + (side * (14 + d * 16)) + 'px,' + (d * 10) + 'px,0) rotate(' + (side * (3 + d * 2.5)) + 'deg) scale(' + (1 - d * 0.06) + ')';
+        c.style.opacity = d >= SHOW ? 0 : 1;
+        c.classList.toggle('is-top', d === 0);
+      }
+      count.textContent = ('0' + (i + 1)).slice(-2) + ' / ' + ('0' + list.length).slice(-2);
+      nmS.textContent = names[list[i].dataset.group] || ''; nmB.textContent = list[i].getAttribute('title') || '';
+      bar.style.transform = 'scaleX(' + ((i + 1) / list.length) + ')';
+    }
+    function fill() {
+      pile.innerHTML = '';
+      for (var d = 0; d < Math.min(SHOW, list.length); d++) {
+        var k = (i + d) % list.length; pile.appendChild(card(list[k], k));
+      }
+      layout(false);
+      void pile.offsetWidth;
+    }
+    function next(dir) {   // throw the top card off to one side, the rest move up
+      if (busy || list.length < 2) return; busy = true;
+      var top = pile.firstElementChild;
+      top.style.transition = 'transform .45s cubic-bezier(.3,.6,.2,1), opacity .45s';
+      top.style.transform = 'translate3d(' + (dir * 130) + '%,' + (-30) + 'px,0) rotate(' + (dir * 24) + 'deg)';
+      top.style.opacity = 0;
+      i = (i + 1) % list.length;
+      var add = card(list[(i + SHOW - 1) % list.length], (i + SHOW - 1) % list.length);
+      add.style.transition = 'none'; add.style.opacity = 0;
+      pile.appendChild(add);
+      setTimeout(function () { top.remove(); layout(true); busy = false; }, 260);
+    }
+    function prev() {     // bring the previous card back on top
+      if (busy || list.length < 2) return; busy = true;
+      i = (i - 1 + list.length) % list.length;
+      var c = card(list[i], i);
+      c.style.transition = 'none'; c.style.transform = 'translate3d(-130%,-30px,0) rotate(-24deg)'; c.style.opacity = 0;
+      pile.insertBefore(c, pile.firstChild);
+      while (pile.children.length > SHOW) pile.lastElementChild.remove();
+      void c.offsetWidth;
+      layout(true);
+      setTimeout(function () { busy = false; }, 300);
+    }
+    function open(k) {
+      if (!(window.jQuery && jQuery.magnificPopup)) return;
+      jQuery.magnificPopup.open({
+        items: list.map(function (x) { return { src: x.getAttribute('href'), title: x.getAttribute('title') }; }),
+        type: 'image', gallery: { enabled: true }, mainClass: 'mfp-fade mfp-design', removalDelay: 300
+      }, k);
+    }
+    // drag / swipe the top card
+    var sx = 0, sy = 0, dx = 0, down = false, moved = false, t0 = 0, horiz = null;
+    pile.addEventListener('pointerdown', function (e) {
+      var top = pile.firstElementChild; if (!top || busy || !e.target.closest('.dk__c.is-top')) return;
+      down = true; moved = false; horiz = null; sx = e.clientX; sy = e.clientY; dx = 0; t0 = performance.now();
+      top.style.transition = 'none';
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!down) return;
+      var mx = e.clientX - sx, my = e.clientY - sy;
+      if (horiz === null && (Math.abs(mx) > 6 || Math.abs(my) > 6)) horiz = Math.abs(mx) > Math.abs(my);
+      if (!horiz) return;
+      moved = true; dx = mx;
+      var top = pile.firstElementChild;
+      top.style.transform = 'translate3d(' + dx + 'px,' + (Math.abs(dx) * -0.05) + 'px,0) rotate(' + (dx * 0.06) + 'deg)';
+    }, { passive: true });
+    function up() {
+      if (!down) return; down = false;
+      var top = pile.firstElementChild; if (!top) return;
+      var v = Math.abs(dx) / Math.max(1, performance.now() - t0);
+      if (moved && (Math.abs(dx) > 80 || v > 0.6)) next(dx > 0 ? 1 : -1);
+      else { top.style.transition = ''; layout(true); }
+    }
+    window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    pile.addEventListener('click', function (e) {
+      var c = e.target.closest('.dk__c.is-top'); if (!c || moved) return;
+      open(+c.dataset.k);
+    });
+    pile.style.touchAction = 'pan-y';
+    wrap.querySelector('.dk__nav--next').addEventListener('click', function () { next(1); });
+    wrap.querySelector('.dk__nav--prev').addEventListener('click', prev);
+    var inView = false;
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { inView = es[0].isIntersecting; }).observe(stage);
+    document.addEventListener('keydown', function (e) {
+      if (!inView || document.querySelector('.mfp-wrap')) return;
+      if (e.key === 'ArrowRight') next(1); else if (e.key === 'ArrowLeft') prev();
+    });
+    document.querySelectorAll('.designs__filter li').forEach(function (li) {
+      li.addEventListener('click', function () {
+        if (li.classList.contains('active')) return;
+        document.querySelectorAll('.designs__filter li').forEach(function (x) { x.classList.toggle('active', x === li); });
+        var g = li.dataset.group;
+        wrap.classList.add('is-swap');
+        setTimeout(function () {
+          list = src.filter(function (x) { return g === 'all' || x.dataset.group === g; }); i = 0;
+          fill(); wrap.classList.remove('is-swap');
+        }, 180);
+      });
+    });
+    fill();
+  })(stage);
+  if (deckMode) stage = null;   // phones: the ring / swipe-row code below is skipped
   /* phones and touch screens: a native swipe row (the phone's own scrolling = always smooth) instead of the 3D ring */
   var flatRing = stage && window.matchMedia && matchMedia('(max-width: 991px), (hover: none)').matches;
   if (stage && flatRing) {
