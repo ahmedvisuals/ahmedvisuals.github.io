@@ -46,12 +46,20 @@
     });
   }
   blocks.forEach(setup);
-  // links like portfolio.html#reels or #designs
-  var h = (location.hash || '').slice(1);
-  if (/^[a-z-]{1,30}$/.test(h)) {
+  // links like portfolio.html#reels or #designs, also when clicked while already on this page
+  function goHash(smooth) {
+    var h = (location.hash || '').slice(1);
+    if (!/^[a-z-]{1,30}$/.test(h)) return;
     var vb = document.getElementById('videos'), db = document.getElementById('designs'), target = null;
-    if (h === 'designs') target = db;
+    if (h === 'designs' || h === 'videos') target = document.getElementById(h);
     else if (vb && vb.querySelector('.pf-chips li[data-f="' + h + '"]')) { vb._pick(h); target = vb; }
-    if (target) setTimeout(function () { target.scrollIntoView({ block: 'start' }); }, 120);
+    if (!target) return;
+    setTimeout(function () {
+      var y = target.getBoundingClientRect().top + window.pageYOffset - 90;
+      if (window.__lenis && window.__lenis.scrollTo) window.__lenis.scrollTo(y, smooth ? {} : { immediate: true });
+      else window.scrollTo({ top: y, behavior: smooth ? 'smooth' : 'auto' });
+    }, smooth ? 30 : 150);
   }
+  goHash(false);
+  window.addEventListener('hashchange', function () { goHash(true); });
 })();

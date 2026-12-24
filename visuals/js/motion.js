@@ -366,7 +366,7 @@
         ring.style.transform = 'translateZ(' + (-radius) + 'px) rotateX(' + tiltX.toFixed(3) + 'deg) rotateY(' + rot.toFixed(3) + 'deg)';
         for (var i = 0; i < cards.length; i++) {
           var c = Math.cos((cards[i].angle + rot) * Math.PI / 180);
-          cards[i].shade.style.opacity = ((1 - c) * 0.38).toFixed(3);   // cards turning away get darker (opacity only: GPU-cheap)
+          var o = ((1 - c) * 0.38).toFixed(2); if (cards[i].o !== o) { cards[i].o = o; cards[i].shade.style.opacity = o; }   // cards turning away get darker (opacity only: GPU-cheap)
           cards[i].front = c > 0.25;
         }
       }
